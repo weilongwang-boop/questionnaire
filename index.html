@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清分整点操作风险点问卷调查</title>
+    <script src="https://cdn.bootcdn.net/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --accent: #ed8936;
+            --accent-light: #f6ad55;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --success: #38a169;
+            --error: #e53e3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 
+                        0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .form-group label span.required {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: var(--bg);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--card-bg);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+            padding-right: 44px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(26, 54, 93, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .question {
+            margin-bottom: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .question:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .question-number {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .blank-input {
+            display: inline-block;
+            min-width: 120px;
+            padding: 6px 12px;
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fffaf0;
+            transition: all 0.2s ease;
+        }
+
+        .blank-input:focus {
+            outline: none;
+            border-color: var(--accent-light);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(237, 137, 54, 0.15);
+        }
+
+        .result-card {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .score-pass {
+            color: var(--success);
+        }
+
+        .score-fail {
+            color: var(--error);
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .result-detail {
+            text-align: left;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-correct {
+            color: var(--success);
+        }
+
+        .result-wrong {
+            color: var(--error);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .qr-container {
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        #qrcode canvas {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .start-screen, .quiz-screen, .result-screen {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>清分整点操作风险点</h1>
+            <p>问卷调查 · 随机8题 · 满分80分 · 及格60分</p>
+        </div>
+
+        <!-- 开始界面 -->
+        <div id="startScreen" class="start-screen">
+            <div class="card">
+                <h2 style="margin-bottom: 16px; color: var(--primary);">注意事项</h2>
+                <ul style="margin-left: 20px; color: var(--text-light); line-height: 2;">
+                    <li>本问卷共 <strong>8 道完形填空题</strong></li>
+                    <li>满分 <strong>80 分</strong>，每题 10 分</li>
+                    <li>及格分数为 <strong>60 分</strong></li>
+                    <li>请填写您的真实姓名、部门及所在区域</li>
+                    <li>完成答题后结果将发送至指定邮箱</li>
+                </ul>
+                <div class="btn-group" style="margin-top: 24px;">
+                    <button class="btn btn-primary" onclick="startQuiz()">
+                        <span>开始答题</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 答题界面 -->
+        <div id="quizScreen" class="quiz-screen hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>姓名 <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="userName" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                    <label>部门 <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="userDept" placeholder="请输入您的部门">
+                </div>
+                <div class="form-group">
+                    <label>区域 <span class="required">*</span></label>
+                    <select class="form-control" id="userRegion">
+                        <option value="">请选择所在区域</option>
+                        <option value="鹰潭">鹰潭</option>
+                        <option value="萍乡">萍乡</option>
+                        <option value="上饶">上饶</option>
+                        <option value="吉安">吉安</option>
+                        <option value="景德镇">景德镇</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="questionsContainer"></div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="submitQuiz()">
+                        <span>提交答卷</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="resultScreen" class="result-screen hidden">
+            <div class="card result-card">
+                <h2 style="color: var(--primary);">答题完成</h2>
+                <div class="score-display" id="scoreDisplay">0</div>
+                <div class="score-label" id="scoreLabel">正在计算...</div>
+                
+                <div class="result-detail" id="resultDetail"></div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="sendEmail()">
+                        <span>发送结果到邮箱</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="restartQuiz()">
+                        <span>重新答题</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3 style="margin-bottom: 16px; color: var(--primary);">问卷二维码</h3>
+                <p style="color: var(--text-light); margin-bottom: 16px; font-size: 0.9rem;">扫描二维码即可填写问卷</p>
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                </div>
+                <p style="color: var(--text-light); margin-top: 12px; font-size: 0.85rem;" id="qrUrl"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 原始题库
+        const allQuestions = [
+            { id: 1, text: "金库中心工作人员在工作时间，应统一着无口袋工作服，佩带工作证。", answers: ["无口袋", "工作证"] },
+            { id: 2, text: "各岗的工作人员应熟练使用本岗位的设备，并对设备出现的一般故障进行排除。", answers: ["本岗位", "一般故障"] },
+            { id: 3, text: "工作过程中的相关数据与信息，填写的相关文档及表格不得传播，并严格遵守公司的《保密协议》。", answers: ["不得传播", "保密协议"] },
+            { id: 4, text: "工作过程中，严禁吸烟及出现明火。", answers: ["吸烟", "明火"] },
+            { id: 5, text: "发现任何异常情况及问题要及时上报，并按照《金库中心异常事件处理管理办法》进行处理，不得以任何方式隐瞒、掩盖。", answers: ["及时上报", "隐瞒、掩盖"] },
+            { id: 6, text: "在进行现金清分时，要坚持"一笔一清"的原则。清分完成一笔后，再清分另一笔，以免发生错误。", answers: ["一笔一清", "一笔后"] },
+            { id: 7, text: "金库中心工作人员离开岗位时，应将现金按类别进行存放，其中零散现金必须放入暂存箱内，并注明来源、种类、金额。", answers: ["暂存箱", "来源、种类、金额"] },
+            { id: 8, text: "坚持"复核"制度。所谓"复核"是指完成一箱（袋）现金的清分后进行双人复核，汇总已清分现金的总金额是否与提取总金额相符。", answers: ["双人复核", "提取总金额"] },
+            { id: 9, text: "金库中心现场要保持干净整洁，金库中心内的现金、钞箱等，应按类别等在规定位置依次摆放，并做好标记。", answers: ["干净整洁", "依次摆放"] },
+            { id: 10, text: "金库中心员工对违反国家法律法规以及公司相关管理制度的事项和行为，有权拒绝执行或予以纠正，并及时上报。", answers: ["拒绝执行", "及时上报"] },
+            { id: 11, text: "金库中心相关管理人员严格按照《现金清分业务风险预警与防范管理办法》的要求做好相关的风险防范工作。", answers: ["风险预警与防范", "风险防范"] },
+            { id: 12, text: "现金整点质量：必须符合人民银行现金上缴"五好钱捆"质量标准，即做到点准、挑净、墩齐、捆紧、盖章清楚。", answers: ["五好钱捆", "点准、挑净"] },
+            { id: 13, text: "自助设备加钞现金质量：应为无破损、无断裂、无透明胶纸粘贴、无皱折卷角等，并达到7-8成新标准。", answers: ["无破损", "7-8成新"] },
+            { id: 14, text: "综合夹杂率：经整点清分后的现金上交人民银行，应满足当日人行综合夹杂率要求，综合夹杂率不得高于当地四大国有行平均水平。", answers: ["综合夹杂率", "四大国有行"] },
+            { id: 15, text: "个人名章的保管由个人负责，并且只限于由个人使用，因名章丢失带来的连带责任由名章责任人负责。", answers: ["个人负责", "连带责任"] },
+            { id: 16, text: "金库清分间垃圾原则上当日清分间垃圾须于次一工作日上午清理出库。特殊情况未能及时清理垃圾，需及时上报行方整点综合岗。", answers: ["次一工作日", "整点综合岗"] },
+            { id: 17, text: "清分操作间离场巡查每日所有清分任务完成后，整点业务管理岗与一名整点操作岗须对清分间内电源、清分机、打捆机等所有电器设备进行离场巡查。", answers: ["离场巡查", "所有电器设备"] }
+        ];
+
+        let selectedQuestions = [];
+        let quizResults = {};
+
+        // 随机选择8道题
+        function selectRandomQuestions() {
+            const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, 8);
+        }
+
+        // 将题目转换为完形填空格式
+        function createClozeQuestion(question) {
+            const text = question.text;
+            const answers = question.answers;
+            
+            // 随机选择第一个答案作为挖空
+            const answerIndex = Math.floor(Math.random() * answers.length);
+            const answer = answers[answerIndex];
+            
+            // 找到答案在原文中的位置并替换为输入框
+            let clozeText = text.replace(answer, '___BLANK___');
+            
+            return {
+                id: question.id,
+                text: clozeText,
+                answer: answer,
+                originalText: text
+            };
+        }
+
+        // 开始测验
+        function startQuiz() {
+            selectedQuestions = selectRandomQuestions().map(createClozeQuestion);
+            renderQuestions();
+            updateProgress();
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+        }
+
+        // 渲染题目
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = selectedQuestions.map((q, index) => `
+                <div class="question">
+                    <div class="question-header">
+                        <span class="question-number">${index + 1}</span>
+                        <div class="question-text">
+                            ${q.text.replace('___BLANK___', `<input type="text" class="blank-input" id="answer_${index}" placeholder="请填写">`)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const answered = document.querySelectorAll('.blank-input').length;
+            const total = selectedQuestions.length;
+            const percentage = (answered / total) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        // 提交答卷
+        function submitQuiz() {
+            const name = document.getElementById('userName').value.trim();
+            const dept = document.getElementById('userDept').value.trim();
+            const region = document.getElementById('userRegion').value;
+
+            if (!name || !dept || !region) {
+                alert('请填写完整的个人信息（姓名、部门、区域）');
+                return;
+            }
+
+            let correctCount = 0;
+            const results = [];
+
+            selectedQuestions.forEach((q, index) => {
+                const userAnswer = document.getElementById(`answer_${index}`).value.trim();
+                const isCorrect = userAnswer === q.answer;
+                if (isCorrect) correctCount++;
+                
+                results.push({
+                    questionId: q.id,
+                    questionText: q.originalText,
+                    userAnswer: userAnswer || '(未填写)',
+                    correctAnswer: q.answer,
+                    isCorrect: isCorrect
+                });
+            });
+
+            const score = correctCount * 10;
+            const passed = score >= 60;
+
+            quizResults = {
+                name: name,
+                dept: dept,
+                region: region,
+                score: score,
+                total: 80,
+                correctCount: correctCount,
+                totalQuestions: 8,
+                passed: passed,
+                details: results,
+                timestamp: new Date().toLocaleString('zh-CN')
+            };
+
+            showResults();
+        }
+
+        // 显示结果
+        function showResults() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreLabel = document.getElementById('scoreLabel');
+            
+            scoreDisplay.textContent = quizResults.score + ' 分';
+            scoreDisplay.className = 'score-display ' + (quizResults.passed ? 'score-pass' : 'score-fail');
+            scoreLabel.textContent = quizResults.passed ? '恭喜您通过了测试！' : '很遗憾，您未达到及格线';
+
+            // 显示详细结果
+            const resultDetail = document.getElementById('resultDetail');
+            resultDetail.innerHTML = `
+                <div class="result-item">
+                    <span>姓名</span>
+                    <strong>${quizResults.name}</strong>
+                </div>
+                <div class="result-item">
+                    <span>部门</span>
+                    <strong>${quizResults.dept}</strong>
+                </div>
+                <div class="result-item">
+                    <span>区域</span>
+                    <strong>${quizResults.region}</strong>
+                </div>
+                <div class="result-item">
+                    <span>正确题数</span>
+                    <strong class="${quizResults.correctCount >= 6 ? 'result-correct' : 'result-wrong'}">${quizResults.correctCount} / ${quizResults.totalQuestions}</strong>
+                </div>
+                <div class="result-item">
+                    <span>及格分数</span>
+                    <strong>60 分</strong>
+                </div>
+            `;
+
+            // 生成二维码
+            generateQRCode();
+        }
+
+        // 生成二维码
+        function generateQRCode() {
+            const currentUrl = window.location.href.split('?')[0];
+            document.getElementById('qrUrl').textContent = currentUrl;
+            
+            const qrcodeContainer = document.getElementById('qrcode');
+            qrcodeContainer.innerHTML = '';
+            
+            QRCode.toCanvas(currentUrl, { 
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#1a365d',
+                    light: '#ffffff'
+                }
+            }, function(error, canvas) {
+                if (error) {
+                    qrcodeContainer.innerHTML = '<p style="color: var(--text-light);">二维码生成失败</p>';
+                    return;
+                }
+                qrcodeContainer.appendChild(canvas);
+            });
+        }
+
+        // 发送邮件
+        function sendEmail() {
+            const email = '2196146568@qq.com';
+            const subject = `清分整点操作风险点问卷结果 - ${quizResults.name}`;
+            
+            let body = `问卷调查结果\n`;
+            body += `========================\n\n`;
+            body += `姓名：${quizResults.name}\n`;
+            body += `部门：${quizResults.dept}\n`;
+            body += `区域：${quizResults.region}\n`;
+            body += `得分：${quizResults.score} 分\n`;
+            body += `结果：${quizResults.passed ? '及格' : '不及格'}\n`;
+            body += `答题时间：${quizResults.timestamp}\n\n`;
+            body += `========================\n`;
+            body += `详细答题情况：\n\n`;
+
+            quizResults.details.forEach((d, i) => {
+                body += `第${i + 1}题：${d.questionText}\n`;
+                body += `您的答案：${d.userAnswer}\n`;
+                body += `正确答案：${d.correctAnswer}\n`;
+                body += `结果：${d.isCorrect ? '正确' : '错误'}\n\n`;
+            });
+
+            const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+        }
+
+        // 重新答题
+        function restartQuiz() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('userName').value = '';
+            document.getElementById('userDept').value = '';
+            document.getElementById('userRegion').value = '';
+        }
+    </script>
+</body>
+</html>
